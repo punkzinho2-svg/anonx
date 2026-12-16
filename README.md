@@ -1,51 +1,48 @@
-# ANONX 7.0
+# ANONX 5.1
 
-Painel de consultas públicas e diagnóstico defensivo para Termux, com interface de terminal em tons roxos.
+Base clássica do painel restaurada a partir do histórico do projeto, com validações seguras e um assistente local opcional.
 
-## Instalar
+## Instalação no Termux
 
-```bash
-pkg update -y
-pkg install python git curl -y
-git clone https://github.com/punkzinho2-svg/anonx.git
-cd anonx
-bash Python.py
-anonx
-```
+    pkg update -y
+    pkg install python git curl -y
+    git clone https://github.com/punkzinho2-svg/anonx.git
+    cd anonx
+    bash Python.py
+    anonx
 
-## Atualizar
+## Recursos
 
-Na pasta do repositório:
-
-```bash
-cd ~/anonx
-git pull
-bash Python.py
-```
-
-O instalador baixa a versão atual de `anonx.py`, valida a sintaxe antes de substituir o arquivo e recria o comando `anonx`.
-
-## Testes
-
-```bash
-anonx --test
-```
-
-## Funcionalidades
-
-- Consulta de IP público e informações de ASN.
-- Resolução de domínio e consulta DNS (A, AAAA, MX, TXT, NS e CAA).
-- Consulta RDAP de domínio.
-- Auditoria informativa de cabeçalhos HTTP de segurança.
-- Verificação do certificado TLS de um site HTTPS.
-- Análise local da estrutura de uma URL.
-- Consulta pública de CNPJ, CEP, bancos, NCM, ISBN, feriados e municípios.
-- Identificação de fabricante por prefixo MAC (OUI).
-- Cálculo local de hash SHA-256 de arquivos.
+- Mantém o painel clássico de consultas públicas.
+- IP e ASN com metadados gerais de rede; sem geolocalização precisa de pessoas.
+- Host, DNS e RDAP de domínio.
+- CNPJ sem exibir ou guardar e-mails, telefones ou dados de sócios.
+- CEP, bancos, NCM, ISBN, feriados, municípios e cotações.
 - Histórico local e exportação JSON.
+- Telefone: validação básica e país/DDD, sem titular, endereço ou localização.
+- E-mail: validação de formato, provedor conhecido e DNS/MX do domínio; não verifica contas ou caixa postal.
+- Chat offline/local com Qwen3 0.6B GGUF, llama.cpp, base de conhecimento editável e histórico local.
 
-## Segurança e limites
+## Preparar o assistente local
 
-O ANONX não inclui disparos em massa, rastreamento de pessoas, busca de dados privados, invasão de contas, enumeração de usuários ou varredura de portas. Consultas de rede aceitam apenas destinos públicos; endereços privados/locais são bloqueados nas funções de diagnóstico web. Use as verificações apenas em domínios e sistemas que você tem autorização para analisar.
+    bash ~/anonimatoX/setup_chat.sh
 
-Histórico e relatórios ficam em `~/anonimatoX`.
+O setup compila llama.cpp no Termux e baixa o modelo Qwen3 0.6B quantizado Q4_0 (aprox. 429 MB). A compilação e a inferência podem ser lentas em aparelhos com pouca RAM. O chat não exige chave de API e processa as mensagens no aparelho.
+
+A base inicial fica em ~/anonimatoX/knowledge.json. Edite esse arquivo para acrescentar documentação confirmada do projeto. O modelo não sabe automaticamente tudo: ele usa o conhecimento fornecido e deve dizer quando não sabe.
+
+## Proprietário e conhecimento
+
+O assistente reconhece o proprietário público do repositório pelo login GitHub punkzinho2-svg. Isso não significa que ele saiba ou deva inferir a identidade civil, endereço ou dados privados do proprietário.
+
+## Comandos
+
+    anonx
+    anonx --test
+    anonx help
+
+## Privacidade e limites
+
+O ANONX não identifica titulares de telefones ou e-mails, não localiza pessoas, não procura contas pessoais e não consulta histórico de números. As consultas de telefone e e-mail ficam limitadas a metadados técnicos. Não inclui invasão de contas, disparos em massa ou varredura de portas.
+
+Os logs ficam em ~/anonimatoX. O histórico do chat também é local e pode ser apagado com /limpar dentro do assistente.
