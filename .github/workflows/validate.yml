@@ -15,8 +15,33 @@ jobs:
         with:
           python-version: "3.x"
       - name: Check Python syntax
-        run: python -m py_compile anonx.py
-      - name: Check installer shell syntax
-        run: bash -n Python.py
+        run: python -m py_compile anonx.py assistant.py
+      - name: Check knowledge JSON
+        run: python -m json.tool knowledge.json > /dev/null
+      - name: Check shell syntax
+        run: bash -n Python.py setup_chat.sh
       - name: Check help command
         run: python anonx.py --help
+      - name: Check safe phone and email metadata functions
+        run: |
+          python - <<'PY'
+          import anonx
+
+          anonx.js = lambda url: {"Answer": [{"data": "10 mx.example.test."}]}
+          anonx.c_tel("11987654321")
+          anonx.c_email("user@example.test")
+
+          try:
+              anonx.c_ip("127.0.0.1")
+          except ValueError:
+              pass
+          else:
+              raise AssertionError("Private IP should be blocked")
+
+          try:
+              anonx.c_host("localhost")
+          except ValueError:
+              pass
+          else:
+              raise AssertionError("Local host should be blocked")
+          PY
