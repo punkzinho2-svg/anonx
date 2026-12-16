@@ -75,10 +75,18 @@ def safe_host(host):
         raise ValueError("dominio resolve para endereco privado/local; consulta bloqueada")
     return host.encode("idna").decode("ascii")
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
 def http(url, method="GET", timeout=TO):
     req = urllib.request.Request(url, headers={"User-Agent":UA}, method=method)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.status, dict(r.headers.items()), r.read(4096).decode("utf-8","replace")
+    opener = urllib.request.build_opener(NoRedirect)
+    try:
+        with opener.open(req, timeout=timeout) as r:
+            return r.status, dict(r.headers.items()), r.read(4096).decode("utf-8","replace")
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers.items()), ""
 
 def url_input(value):
     raw = value or ask("URL (ex.: https://example.com)")
