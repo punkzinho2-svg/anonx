@@ -185,8 +185,7 @@ def c_cnpj(a=None):
                  "cnae_fiscal_descricao":(e.get("atividade_principal") or {}).get("descricao"),
                  "logradouro":e.get("logradouro"),"numero":e.get("numero"),"bairro":e.get("bairro"),
                  "municipio":(e.get("cidade") or {}).get("nome"),"uf":(e.get("estado") or {}).get("sigla"),
-                 "cep":e.get("cep"),"ddd_telefone_1":(e.get("ddd1") or "")+(e.get("telefone1") or ""),
-                 "email":e.get("email"),"qsa":r.get("socios") or []}
+                 "cep":e.get("cep"),"qsa":r.get("socios") or []}
         except Exception as ex: err(ex); return
     e = d.get("estabelecimento") or {}
     for k,r in (("razao_social","razao"),("nome_fantasia","fantasia"),("descricao_situacao_cadastral","situacao"),
@@ -352,7 +351,7 @@ def ajuda():
     print(f"  {W}uso{N}      anonx [comando] [alvo]\n  {W}exemplo{N}  anonx ip 8.8.8.8\n  {W}exemplo{N}  anonx dns example.com\n  {W}exemplo{N}  anonx cep 01310100\n")
     ln(); print(f"  {PD}sem comando abre o painel{N}\n")
     for c,r,_ in MENU: print(f"  {PD}{c}{N} {r.replace(' → ','/')}")
-    ln(); print(f"  {PD}chaves opcionais{N} cpf.key · placa.key  {PD}em{N} ~/anonimatoX")
+    ln(); print(f"  {PD}historico local{N} consultas.log  {PD}em{N} ~/anonimatoX")
 
 def tela():
     cl(); print(f"{P}{MASC}{N}")
