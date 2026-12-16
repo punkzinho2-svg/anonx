@@ -307,12 +307,6 @@ def c_cot(a=None):
         except Exception: err(par)
     reg("cot", "cambio", {"ok":1})
 
-def _p(ip,p):
-    s = socket.socket(); s.settimeout(1.0)
-    try: return p if s.connect_ex((ip,p))==0 else None
-    except Exception: return None
-    finally: s.close()
-
 def c_head(a=None):
     u = a or ask("url")
     if not u: return
