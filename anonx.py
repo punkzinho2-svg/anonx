@@ -476,7 +476,7 @@ def ajuda():
     print(f"  {W}uso{N}      anonx [comando] [alvo]\n  {W}exemplo{N}  anonx ip 8.8.8.8\n  {W}exemplo{N}  anonx dns example.com\n  {W}exemplo{N}  anonx cep 01310100\n")
     ln(); print(f"  {PD}sem comando abre o painel{N}\n")
     for c,r,_ in MENU: print(f"  {PD}{c}{N} {r.replace(' → ','/')}")
-    ln(); print(f"  {PD}chaves opcionais{N} cpf.key · placa.key  {PD}em{N} ~/anonimatoX")
+    ln(); print(f"  {PD}base local{N} ~/anonimatoX")
 
 def tela():
     cl(); print(f"{P}{MASC}{N}")
@@ -509,8 +509,7 @@ CHECKS = [("cep","https://brasilapi.com.br/api/cep/v1/01310100",0),
           ("meu ip","https://ifconfig.me/ip",0),
           ("busca 1","https://html.duckduckgo.com/html/?q=teste",0),
           ("busca 2","https://www.bing.com/search?q=teste",0),
-          ("cpf","https://api.cpfhub.io/cpf/00000000000",1),
-          ("placa","https://wdapi2.com.br/consulta/ABC1D23/teste",1)]
+]
 
 def teste():
     print(f"python {sys.version.split()[0]}\n")
