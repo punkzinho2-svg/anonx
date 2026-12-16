@@ -1,0 +1,50 @@
+{
+  "product": "ANONX",
+  "version": "5.1",
+  "description": "Ferramenta de terminal para Termux com consultas públicas, metadados técnicos e diagnóstico defensivo.",
+  "public_repository": "https://github.com/punkzinho2-svg/anonx",
+  "public_github_owner": "punkzinho2-svg",
+  "owner_identity_policy": "Identificar o proprietário apenas pelo login público do GitHub. Não inferir nome civil ou dados pessoais.",
+  "platform": "Android com Termux e Python 3.",
+  "original_menu": [
+    "IP público e informações gerais de rede",
+    "Host para IP",
+    "Consulta pública de CNPJ sem contatos pessoais",
+    "CEP",
+    "RDAP de domínio",
+    "DNS",
+    "IP público do próprio aparelho",
+    "Cabeçalhos HTTP",
+    "ASN",
+    "Fabricante OUI de MAC",
+    "Bancos",
+    "NCM",
+    "ISBN",
+    "Feriados",
+    "Municípios",
+    "Cotação",
+    "Histórico",
+    "Exportação JSON"
+  ],
+  "added_features": [
+    "Validação básica de telefone e país/DDD, sem titular ou localização",
+    "Validação sintática de e-mail e consulta DNS/MX do domínio, sem confirmar caixa postal ou contas",
+    "Chat local Qwen3 0.6B GGUF e llama.cpp, sem chave de API",
+    "Base de conhecimento editável e histórico local"
+  ],
+  "model": {
+    "name": "Qwen3 0.6B GGUF",
+    "quantization": "Q4_0",
+    "approximate_file_size": "429 MB",
+    "runtime": "llama.cpp llama-server",
+    "license": "Apache-2.0",
+    "inference": "local no Termux; desempenho depende de RAM e CPU"
+  },
+  "safety": [
+    "Não rastreia ou identifica pessoas.",
+    "Não descobre titulares, endereços, contas ou histórico de telefone/e-mail.",
+    "Não faz enumeração de contas, disparos em massa, invasão ou varredura de portas.",
+    "Diagnósticos de rede são limitados a destinos públicos."
+  ],
+  "knowledge_notes": "Esta é uma base inicial. Edite este arquivo para acrescentar documentação confirmada. O modelo não sabe automaticamente todos os fatos."
+}
