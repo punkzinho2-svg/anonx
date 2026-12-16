@@ -1,16 +1,20 @@
-cat > ~/anonimatoX/anonimatoX.py << 'FIM'
+#!/data/data/com.termux/files/usr/bin/bash
+# ANONX 6.0 — instalador para Termux
+set -eu
+APP_DIR="$HOME/anonimatoX"
+mkdir -p "$APP_DIR"
+cat > "$APP_DIR/anonimatoX.py" <<'ANONX_PY'
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# anonx 5.0
-import os, sys, json, re, time, socket, hashlib, getpass
+# anonx 6.0
+import os, sys, json, re, time, socket, hashlib
 import urllib.request, urllib.parse, urllib.error
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
 
 BASE = os.path.expanduser("~/anonimatoX")
-LOG, KEYF, SENF, PLCF = (os.path.join(BASE,"consultas.log"), os.path.join(BASE,"cpf.key"),
-                         os.path.join(BASE,"senha.txt"), os.path.join(BASE,"placa.key"))
-SENHA, MAXT, BLOQ, TO = "21107269", 3, 60, 12
+LOG = os.path.join(BASE,"consultas.log")
+TO = 12
 UA = "Mozilla/5.0 (Linux; Android 13; SM-A155M) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36"
 H = []
 
@@ -18,7 +22,6 @@ N="\033[0m"; W="\033[1;37m"; D="\033[2m"
 P="\033[38;5;141m"; P2="\033[38;5;98m"; P3="\033[38;5;177m"; PD="\033[38;5;60m"
 G="\033[38;5;114m"; R="\033[38;5;204m"; Y="\033[38;5;180m"
 
-PORTAS = [21,22,23,25,53,80,110,143,443,445,587,993,995,1433,2082,3000,3306,3389,5432,5900,6379,8080,8443,8888,9000,27017]
 REDES = ["github.com","t.me","reddit.com/user","pinterest.com","twitch.tv","steamcommunity.com/id",
          "tiktok.com/@","gitlab.com","behance.net","medium.com/@","letterboxd.com","replit.com/@"]
 OPS = ("VIVO","TELEFONICA","CLARO","TIM","OI S","EMBRATEL","ALGAR","NET ","DESKTOP","GIGA","LIGGA",
@@ -86,21 +89,6 @@ def ler(f):
     except Exception: return ""
 
 def senha(): return ler(SENF) or SENHA
-
-def login():
-    lk = os.path.join(BASE,".lock")
-    if os.path.exists(lk):
-        try:
-            f = BLOQ-(time.time()-float(ler(lk)))
-            if f > 0: av(f"travado {int(f)+1}s"); time.sleep(f+1)
-        except Exception: pass
-    for i in range(1,MAXT+1):
-        try: s = getpass.getpass(f"{P}[{N}{P3}+{N}{P}]{N} senha{PD}:{N} ")
-        except Exception: s = input(f"{P}[+]{N} senha: ")
-        if s == senha():
-            ok("liberado"); os.path.exists(lk) and os.remove(lk); time.sleep(.3); return True
-        err(f"errada {i}/{MAXT}")
-    open(lk,"w").write(str(time.time())); err(f"travado {BLOQ}s"); return False
 
 def fn(e):
     v = e.get("vcardArray") or []
@@ -210,41 +198,6 @@ def busca(q, n=6):
     except Exception: pass
     return r
 
-def c_nome(a=None):
-    n = a or ask("nome completo")
-    if not n: return
-    v = set()
-    for q in (f'"{n}"', f'"{n}" cpf', f'"{n}" cidade', f'"{n}" empresa', f'"{n}" processo'):
-        for t,u in busca(q,4):
-            if u in v: continue
-            v.add(u); print(f"  {W}{t}{N}\n  {PD}{u[:88]}{N}")
-        time.sleep(.6)
-    if not v: av("nada retornado")
-    reg("nome", n, {"n":len(v)})
-
-def cpf_ok(c):
-    if len(c)!=11 or len(set(c))==1: return False
-    for i in (9,10):
-        s = sum(int(c[x])*((i+1)-x) for x in range(i))
-        if (s*10)%11%10 != int(c[i]): return False
-    return True
-
-def c_cpf(a=None):
-    c = dig(a or ask("cpf"))
-    if len(c)!=11: err("11 digitos"); return
-    print(f"  {W}cpf{N}      {c[:3]}.{c[3:6]}.{c[6:9]}-{c[9:]}")
-    ok("valido" if cpf_ok(c) else "invalido")
-    k = os.environ.get("CPF_KEY") or ler(KEYF)
-    if not k: print(f"  {PD}sem chave: validou apenas{N}"); reg("cpf",c,{"v":cpf_ok(c)}); return
-    try:
-        r = urllib.request.Request("https://api.cpfhub.io/cpf/"+c, headers={"x-api-key":k,"User-Agent":UA})
-        with urllib.request.urlopen(r, timeout=15) as x: d = json.loads(x.read().decode())
-        if not d.get("success", True) and d.get("error"): err(d["error"]); return
-        for kk,v in d.items():
-            if isinstance(v,(str,int)) and v and kk != "success": print(f"  {W}{kk:<8}{N} {v}")
-        reg("cpf", c, d)
-    except Exception as e: err(e)
-
 def c_cnpj(a=None):
     c = re.sub(r"\W","", a or ask("cnpj"))
     if len(c)!=14: err("14 digitos"); return
@@ -270,50 +223,7 @@ def c_cnpj(a=None):
                 ("municipio","cidade"),("uf","uf"),("cep","cep"),("ddd_telefone_1","tel"),("email","email")):
         v = d.get(k) or e.get(k)
         if v not in (None,"",[]): print(f"  {W}{r:<9}{N} {v}")
-    for s in (d.get("qsa") or e.get("socios") or []):
-        q = s.get("qualificacao_socio") or s.get("qualificacao")
-        print(f"  {P3}socio{N} {s.get('nome_socio') or s.get('nome')} {PD}|{N} {q.get('descricao') if isinstance(q,dict) else q}")
     reg("cnpj", c, d)
-
-def c_tel(a=None):
-    t = dig(a or ask("telefone com ddd"))
-    if len(t) not in (10,11): err("10 ou 11 digitos"); return
-    ddd, num = t[:2], t[2:]
-    print(f"  {W}numero{N}   ({ddd}) {num[:4]}-{num[4:]}")
-    ok("celular" if len(t)==11 and num[0]=="9" else "fixo")
-    try:
-        d = js(f"https://brasilapi.com.br/api/ddd/v1/{ddd}")
-        print(f"  {W}uf{N}       {d.get('state')}\n  {W}cidades{N}  {len(d.get('cities',[]))}")
-        print(f"  {PD}{', '.join(d.get('cities',[])[:16])}{N}")
-    except Exception: av("ddd nao localizado")
-    reg("tel", t, {"ddd":ddd})
-
-def c_mail(a=None):
-    m = a or ask("e-mail")
-    if "@" not in m: err("invalido"); return
-    dom = m.split("@")[1]
-    print(f"  {W}dominio{N}  {dom}")
-    mx = []
-    try: mx = [x.get("data") for x in (js(f"https://dns.google/resolve?name={urllib.parse.quote(dom)}&type=MX").get("Answer") or []) if x.get("data")]
-    except Exception: pass
-    ok("recebe e-mail") if mx else av("sem mx")
-    print(f"  {W}avatar{N}   https://gravatar.com/avatar/{hashlib.md5(m.lower().strip().encode()).hexdigest()}?d=404")
-    for t,u in busca(f'"{m}"',4): print(f"  {W}{t}{N}\n  {PD}{u[:88]}{N}")
-    reg("mail", m, {"mx":mx})
-
-def c_user(a=None):
-    u = a or ask("nick")
-    if not u: return
-    def chk(b):
-        try: return b, get(f"https://{b}/{u}", 10, True)[0]
-        except urllib.error.HTTPError as e: return b, e.code
-        except Exception: return b, 0
-    with ThreadPoolExecutor(max_workers=12) as ex:
-        for b,st in ex.map(chk, REDES):
-            if st == 200: print(f"  {G}+{N} {b}/{u}")
-            elif st == 0: print(f"  {PD}~ {b}{N}")
-            else: print(f"  {R}-{N} {b}")
-    reg("user", u, {"n":len(REDES)})
 
 def c_cep(a=None):
     c = dig(a or ask("cep"))
@@ -374,20 +284,6 @@ def c_mac(a=None):
     except Exception: av("fabricante nao localizado")
     reg("mac", m, {"oui":m})
 
-def c_placa(a=None):
-    p = re.sub(r"[^A-Za-z0-9]","", a or ask("placa")).upper()
-    if not re.fullmatch(r"[A-Z]{3}[0-9][A-Z0-9][0-9]{2}", p): av("formato estranho")
-    print(f"  {W}placa{N}   {p}")
-    k = ler(PLCF)
-    if not k: print(f"  {PD}sem chave (wdapi2) - so formato{N}"); return
-    try:
-        d = js(f"https://wdapi2.com.br/consulta/{p}/{k}", 15)
-        if d.get("message") and len(d) == 1: err(d["message"]); return
-        for kk,v in d.items():
-            if isinstance(v,(str,int)) and v: print(f"  {W}{kk[:12]:<12}{N} {v}")
-        reg("placa", p, d)
-    except Exception as e: err(e)
-
 def c_banco(a=None):
     c = dig(a or ask("codigo do banco"))
     try: d = js(f"https://brasilapi.com.br/api/banks/v1/{c}")
@@ -440,22 +336,6 @@ def _p(ip,p):
     except Exception: return None
     finally: s.close()
 
-def c_porta(a=None):
-    a = a or ask("ip ou dominio")
-    if not a: return
-    try: ip = socket.gethostbyname(a)
-    except Exception as e: err(e); return
-    av(f"{ip} | {len(PORTAS)} portas"); achou = []
-    with ThreadPoolExecutor(max_workers=32) as ex:
-        for p in ex.map(lambda x:_p(ip,x), PORTAS):
-            if p:
-                achou.append(p)
-                try: sv = socket.getservbyport(p)
-                except Exception: sv = "?"
-                print(f"  {G}+{N} {p:<6}{PD}{sv}{N}")
-    if not achou: av("nada aberto")
-    reg("porta", a, {"ip":ip,"abertas":achou})
-
 def c_head(a=None):
     u = a or ask("url")
     if not u: return
@@ -487,24 +367,17 @@ def c_dump(a=None):
     f = os.path.join(BASE,"dump_"+datetime.now().strftime("%d%m_%H%M%S")+".json")
     open(f,"w",encoding="utf-8").write(json.dumps(H,ensure_ascii=False,indent=2)); ok(f)
 
-def c_senha(a=None):
-    n = getpass.getpass(f"{P}[+]{N} nova senha: ")
-    if len(n)<4: err("minimo 4"); return
-    open(SENF,"w").write(n); ok("trocada")
 
-MENU = [("01","ip",c_ip),("02","host → ip",c_host),("03","nome",c_nome),("04","cpf",c_cpf),
-        ("05","cnpj",c_cnpj),("06","telefone",c_tel),("07","e-mail",c_mail),("08","user",c_user),
-        ("09","cep",c_cep),("10","dominio / whois",c_dom),("11","dns",c_dns),("12","portas",c_porta),
-        ("13","meu ip",c_meuip),("14","headers",c_head),("15","asn",c_asn),("16","mac",c_mac),
-        ("17","placa",c_placa),("18","banco",c_banco),("19","ncm",c_ncm),("20","isbn",c_isbn),
-        ("21","feriados",c_feriado),("22","municipios",c_uf),("23","cotacao",c_cot),
-        ("24","historico",c_hist),("25","exportar",c_dump),("26","trocar senha",c_senha)]
-
+MENU = [("01","ip",c_ip),("02","host → ip",c_host),("03","cnpj",c_cnpj),("04","cep",c_cep),
+        ("05","dominio / whois",c_dom),("06","dns",c_dns),("07","meu ip",c_meuip),("08","headers",c_head),
+        ("09","asn",c_asn),("10","mac",c_mac),("11","banco",c_banco),("12","ncm",c_ncm),
+        ("13","isbn",c_isbn),("14","feriados",c_feriado),("15","municipios",c_uf),("16","cotacao",c_cot),
+        ("17","historico",c_hist),("18","exportar",c_dump)]
 CMD = {r: f for _,r,f in MENU}
 
 def ajuda():
     cl(); print(f"{P3}anonx{N} {PD}5.0{N}\n")
-    print(f"  {W}uso{N}      anonx [comando] [alvo]\n  {W}exemplo{N}  anonx ip 8.8.8.8\n  {W}exemplo{N}  anonx cpf 12345678909\n  {W}exemplo{N}  anonx cep 01310100\n")
+    print(f"  {W}uso{N}      anonx [comando] [alvo]\n  {W}exemplo{N}  anonx ip 8.8.8.8\n  {W}exemplo{N}  anonx dns example.com\n  {W}exemplo{N}  anonx cep 01310100\n")
     ln(); print(f"  {PD}sem comando abre o painel{N}\n")
     for c,r,_ in MENU: print(f"  {PD}{c}{N} {r.replace(' → ','/')}")
     ln(); print(f"  {PD}chaves opcionais{N} cpf.key · placa.key  {PD}em{N} ~/anonimatoX")
@@ -571,19 +444,16 @@ def main():
         if c in ("help","ajuda","-h","--help"): ajuda(); return
         f = CMD.get(c)
         if not f: err(f"comando '{c}' nao existe"); print(); ajuda(); return
-        tela(); print()
-        if not login(): sys.exit(1)
-        cl(); topo(c)
+        cl(); tela(); print()
+        topo(c)
         try: f(a[1] if len(a)>1 else None)
         except KeyboardInterrupt: av("cancelado")
         except Exception as e: err(e)
         base(); return
-    tela()
-    if not login(): sys.exit(1)
     while True:
         tela()
         o = input(f"{P}[{N}{P3}?{N}{P}]{N} ").strip().lower()
-        if o == "00": print(f"\n{PD}flw{N}"); break
+        if o == "00": print(f"\n{PD}ANONX encerrado.{N}"); break
         if o in ("?","help","ajuda"): ajuda(); pausa(); continue
         m = next((x for x in MENU if x[0]==o), None)
         if not m: err("codigo errado"); time.sleep(.7); continue
@@ -596,4 +466,16 @@ def main():
 if __name__ == "__main__":
     try: main()
     except KeyboardInterrupt: print()
-FIM
+ANONX_PY
+chmod 755 "$APP_DIR/anonimatoX.py"
+if [ -n "${PREFIX:-}" ] && [ -d "$PREFIX/bin" ] && [ -w "$PREFIX/bin" ]; then
+  cat > "$PREFIX/bin/anonx" <<'ANONX_CMD'
+#!/data/data/com.termux/files/usr/bin/bash
+exec python "$HOME/anonimatoX/anonimatoX.py" "$@"
+ANONX_CMD
+  chmod 755 "$PREFIX/bin/anonx"
+  echo "ANONX instalado. Execute: anonx"
+else
+  echo "ANONX instalado em $APP_DIR"
+  echo "Execute: python $APP_DIR/anonimatoX.py"
+fi
