@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # anonx 6.0
-import os, sys, json, re, time, socket, hashlib
-import urllib.request, urllib.parse, urllib.error
+import os, sys, json, re, time, socket
+import urllib.request, urllib.parse
 from datetime import datetime
-from concurrent.futures import ThreadPoolExecutor
 
 BASE = os.path.expanduser("~/anonimatoX")
 LOG = os.path.join(BASE,"consultas.log")
@@ -171,27 +170,6 @@ def c_host(a=None):
     if input(f"{Y}▸{N} ver dados? s/n: ").lower() == "s":
         for ip in ips: print(); ident(ip); print(); geo(ip)
 
-def busca(q, n=6):
-    r = []
-    try:
-        h = get("https://html.duckduckgo.com/html/?q="+urllib.parse.quote(q), 15)[2]
-        for m in list(re.finditer(r'<a[^>]+(?:result__a|result-link)[^>]*href="([^"]+)"[^>]*>(.*?)</a>', h, re.S))[:n]:
-            l = m.group(1)
-            if "uddg=" in l:
-                try: l = urllib.parse.unquote(re.search(r"uddg=([^&]+)", l).group(1))
-                except Exception: pass
-            if l.startswith("http"): r.append((txt(m.group(2))[:70], l))
-    except Exception: pass
-    if r: return r
-    try:
-        h = get("https://www.bing.com/search?q="+urllib.parse.quote(q), 15)[2]
-        for m in list(re.finditer(r'<h2><a href="([^"]+)"[^>]*>(.*?)</a></h2>', h, re.S))[:n]:
-            l, t = m.group(1), txt(m.group(2))[:70]
-            if "bing.com/ck" in l or not l.startswith("http"): continue
-            r.append((t, l))
-    except Exception: pass
-    return r
-
 def c_cnpj(a=None):
     c = re.sub(r"\W","", a or ask("cnpj"))
     if len(c)!=14: err("14 digitos"); return
@@ -214,7 +192,7 @@ def c_cnpj(a=None):
     for k,r in (("razao_social","razao"),("nome_fantasia","fantasia"),("descricao_situacao_cadastral","situacao"),
                 ("data_inicio_atividade","abertura"),("capital_social","capital"),("descricao_porte","porte"),
                 ("cnae_fiscal_descricao","cnae"),("logradouro","rua"),("numero","num"),("bairro","bairro"),
-                ("municipio","cidade"),("uf","uf"),("cep","cep"),("ddd_telefone_1","tel"),("email","email")):
+                ("municipio","cidade"),("uf","uf"),("cep","cep")):
         v = d.get(k) or e.get(k)
         if v not in (None,"",[]): print(f"  {W}{r:<9}{N} {v}")
     reg("cnpj", c, d)
@@ -370,7 +348,7 @@ MENU = [("01","ip",c_ip),("02","host → ip",c_host),("03","cnpj",c_cnpj),("04",
 CMD = {r: f for _,r,f in MENU}
 
 def ajuda():
-    cl(); print(f"{P3}anonx{N} {PD}5.0{N}\n")
+    cl(); print(f"{P3}ANONX{N} {PD}6.0 · Termux edition{N}\n")
     print(f"  {W}uso{N}      anonx [comando] [alvo]\n  {W}exemplo{N}  anonx ip 8.8.8.8\n  {W}exemplo{N}  anonx dns example.com\n  {W}exemplo{N}  anonx cep 01310100\n")
     ln(); print(f"  {PD}sem comando abre o painel{N}\n")
     for c,r,_ in MENU: print(f"  {PD}{c}{N} {r.replace(' → ','/')}")
@@ -379,7 +357,8 @@ def ajuda():
 def tela():
     cl(); print(f"{P}{MASC}{N}")
     print(f"{P3}{NOME}{N}")
-    print(f"{PD}        consultas · termux · {datetime.now().strftime('%d/%m %H:%M')}{N}")
+    print(f"  {W}BEM-VINDO AO ANONX{N}")
+    print(f"{PD}  painel de consultas e diagnostico · {datetime.now().strftime('%d/%m %H:%M')}{N}")
     ln()
     for i in range(0, len(MENU), 2):
         a = MENU[i]; b = MENU[i+1] if i+1 < len(MENU) else ("  ","",None)
@@ -389,14 +368,12 @@ def tela():
 
 CHECKS = [("cep","https://brasilapi.com.br/api/cep/v1/01310100",0),
           ("cnpj","https://brasilapi.com.br/api/cnpj/v1/19131243000197",0),
-          ("cnpj alt","https://publica.cnpj.ws/cnpj/19131243000197",0),
           ("ddd","https://brasilapi.com.br/api/ddd/v1/11",0),
           ("banco","https://brasilapi.com.br/api/banks/v1/1",0),
           ("ncm","https://brasilapi.com.br/api/ncm/v1?search=arroz",0),
           ("isbn","https://brasilapi.com.br/api/isbn/v1/9788545702870",0),
           ("feriados","https://brasilapi.com.br/api/feriados/v1/2026",0),
           ("ibge","https://brasilapi.com.br/api/ibge/municipios/v1/SP",0),
-          ("registrobr","https://brasilapi.com.br/api/registrobr/v1/brasilapi.com.br",0),
           ("viacep","https://viacep.com.br/ws/01310100/json/",0),
           ("ip-api","http://ip-api.com/json/8.8.8.8?fields=status,country",0),
           ("ipinfo","https://ipinfo.io/8.8.8.8/json",0),
@@ -404,11 +381,7 @@ CHECKS = [("cep","https://brasilapi.com.br/api/cep/v1/01310100",0),
           ("dns","https://dns.google/resolve?name=google.com&type=A",0),
           ("mac","https://api.macvendors.com/005056",0),
           ("cotacao","https://economia.awesomeapi.com.br/last/USD-BRL",0),
-          ("meu ip","https://ifconfig.me/ip",0),
-          ("busca 1","https://html.duckduckgo.com/html/?q=teste",0),
-          ("busca 2","https://www.bing.com/search?q=teste",0),
-          ("cpf","https://api.cpfhub.io/cpf/00000000000",1),
-          ("placa","https://wdapi2.com.br/consulta/ABC1D23/teste",1)]
+          ("meu ip","https://ifconfig.me/ip",0)]
 
 def teste():
     print(f"python {sys.version.split()[0]}\n")
