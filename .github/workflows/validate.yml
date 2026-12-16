@@ -1,0 +1,22 @@
+name: ANONX validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check Python syntax
+        run: python -m py_compile anonx.py
+      - name: Check installer shell syntax
+        run: bash -n Python.py
+      - name: Check help command
+        run: python anonx.py --help
