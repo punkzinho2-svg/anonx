@@ -4,8 +4,8 @@ set -eu
 APP_DIR="$HOME/anonimatoX"
 SRC="$HOME/llama.cpp"
 MODEL_DIR="$APP_DIR/models"
-MODEL="$MODEL_DIR/Qwen3-0.6B-Q4_0.gguf"
-MODEL_URL="https://huggingface.co/ggml-org/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_0.gguf"
+MODEL="$MODEL_DIR/Vertex-0.6-100M-8192-Instruct-v2-Q5_K_S.gguf"
+MODEL_URL="https://huggingface.co/VertexResearch/Vertex-0.6-100M-8192-Instruct-v2-GGUF/resolve/main/Vertex-0.6-100M-8192-Instruct-v2-Q5_K_S.gguf?download=true"
 
 mkdir -p "$MODEL_DIR"
 if ! command -v pkg >/dev/null 2>&1; then
@@ -29,13 +29,19 @@ cmake -S "$SRC" -B "$SRC/build" \
   -DCMAKE_BUILD_TYPE=Release \
   -DGGML_OPENMP=OFF \
   -DLLAMA_BUILD_TESTS=OFF \
-  -DLLAMA_BUILD_EXAMPLES=ON \
+  -DLLAMA_BUILD_EXAMPLES=OFF \
   -DLLAMA_BUILD_SERVER=ON
 cmake --build "$SRC/build" --config Release -j1 --target llama-server
 
 if [ ! -s "$MODEL" ]; then
-  echo "[ANONX] Baixando modelo Qwen3 0.6B Q4_0 (aprox. 429 MB)..."
+  echo "[ANONX] Baixando Vertex 0.6 100M Instruct Q5_K_S (aprox. 78,4 MB)..."
   curl -fL --retry 3 --retry-delay 2 "$MODEL_URL" -o "$MODEL.part"
+  SIZE="$(wc -c < "$MODEL.part" | tr -d ' ')"
+  if [ "$SIZE" -lt 70000000 ] || [ "$SIZE" -gt 85000000 ]; then
+    rm -f "$MODEL.part"
+    echo "Erro: tamanho inesperado do modelo ($SIZE bytes). Download cancelado."
+    exit 1
+  fi
   mv "$MODEL.part" "$MODEL"
 else
   echo "[ANONX] Modelo ja existe; download ignorado."
