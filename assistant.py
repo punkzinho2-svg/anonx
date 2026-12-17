@@ -124,7 +124,7 @@ def ask_model(question, history):
     result = post_chat({
         "model":"vertex-0.6-100m-local",
         "messages":messages,
-        "temperature":0.65,
+        "temperature":0.55,
         "top_p":0.88,
         "repeat_penalty":1.12,
         "max_tokens":128,
@@ -139,6 +139,7 @@ def main():
     global SERVER_PROCESS
     print("\033[38;5;177mANONX REX — CHAT LOCAL\033[0m")
     print("Modelo: Vertex 0.6 100M Q5_K_S (~78 MB) | local | sem chave de API")
+    print("Aviso: IA bem compacta; pode errar ou repetir respostas.")
     print("Comandos: /sair | /limpar | /ajuda\n")
     try:
         ensure_server()
