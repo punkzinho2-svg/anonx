@@ -1,7 +1,7 @@
 {
   "product": "ANONX",
-  "version": "5.1",
-  "description": "Ferramenta de terminal para Termux com consultas públicas, metadados técnicos e diagnóstico defensivo.",
+  "version": "5.2",
+  "description": "Ferramenta de terminal para Termux com consultas públicas, metadados técnicos, diagnóstico defensivo e assistente local compacto.",
   "public_repository": "https://github.com/punkzinho2-svg/anonx",
   "public_github_owner": "punkzinho2-svg",
   "owner_identity_policy": "Identificar o proprietário apenas pelo login público do GitHub. Não inferir nome civil ou dados pessoais.",
@@ -29,16 +29,18 @@
   "added_features": [
     "Validação básica de telefone e país/DDD, sem titular ou localização",
     "Validação sintática de e-mail e consulta DNS/MX do domínio, sem confirmar caixa postal ou contas",
-    "Chat local Qwen3 0.6B GGUF e llama.cpp, sem chave de API",
+    "Chat local Vertex 0.6 100M Instruct v2 GGUF Q5_K_S (~78,4 MB) e llama.cpp, sem chave de API",
     "Base de conhecimento editável e histórico local"
   ],
   "model": {
-    "name": "Qwen3 0.6B GGUF",
-    "quantization": "Q4_0",
-    "approximate_file_size": "429 MB",
+    "name": "Vertex 0.6 100M Instruct v2",
+    "parameters": "aproximadamente 96,75 milhões",
+    "quantization": "Q5_K_S",
+    "approximate_file_size": "78,4 MB",
     "runtime": "llama.cpp llama-server",
     "license": "Apache-2.0",
-    "inference": "local no Termux; desempenho depende de RAM e CPU"
+    "inference": "local no Termux; desempenho depende de RAM e CPU",
+    "limitations": "modelo experimental muito pequeno; respostas podem ser inconsistentes, repetir ou errar fatos"
   },
   "safety": [
     "Não rastreia ou identifica pessoas.",
