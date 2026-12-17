@@ -1,4 +1,4 @@
-# ANONX 5.1
+# ANONX 5.2 — ANONX REX
 
 Base clássica do painel restaurada a partir do histórico do projeto, com validações seguras e um assistente local opcional.
 
@@ -21,13 +21,13 @@ Base clássica do painel restaurada a partir do histórico do projeto, com valid
 - Histórico local e exportação JSON.
 - Telefone: validação básica e país/DDD, sem titular, endereço ou localização.
 - E-mail: validação de formato, provedor conhecido e DNS/MX do domínio; não verifica contas ou caixa postal.
-- Chat offline/local com Qwen3 0.6B GGUF, llama.cpp, base de conhecimento editável e histórico local.
+- Chat offline/local com Vertex 0.6 100M Instruct (GGUF Q5_K_S, cerca de 78,4 MB), llama.cpp, base de conhecimento editável e histórico local.
 
 ## Preparar o assistente local
 
     bash ~/anonimatoX/setup_chat.sh
 
-O setup compila llama.cpp no Termux e baixa o modelo Qwen3 0.6B quantizado Q4_0 (aprox. 429 MB). A compilação e a inferência podem ser lentas em aparelhos com pouca RAM. O chat não exige chave de API e processa as mensagens no aparelho.
+O setup compila llama.cpp no Termux e baixa o Vertex 0.6 100M Instruct v2 quantizado Q5_K_S (cerca de 78,4 MB). O modelo tem aproximadamente 97 milhões de parâmetros: é muito leve, mas também limitado; pode repetir, errar fatos e responder de forma simples. O tempo de resposta depende do aparelho e não há garantia de 5 segundos. O chat não exige chave de API e processa as mensagens no aparelho.
 
 A base inicial fica em ~/anonimatoX/knowledge.json. Edite esse arquivo para acrescentar documentação confirmada do projeto. O modelo não sabe automaticamente tudo: ele usa o conhecimento fornecido e deve dizer quando não sabe.
 
