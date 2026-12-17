@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# ANONX 5.1 — base clássica + assistente local
+# ANONX 5.2 — mascote dinossauro + IA compacta
 import os, sys, json, re, time, socket, hashlib, ipaddress, subprocess
 import urllib.request, urllib.parse, urllib.error
 from datetime import datetime
@@ -25,14 +25,14 @@ RDAP = ("https://rdap.lacnic.net/rdap/ip/","https://rdap.arin.net/registry/ip/",
         "https://rdap.db.ripe.net/ip/","https://rdap.apnic.net/ip/")
 
 MASC = r"""
-        ,-----.
-      ,'  ,-.  '.
-     /   /   \   \
-    |   | o o |   |
-    |   |  ‿  |   |
-     \   \___/   /
-      '._______.'
-       /_/   \_\
+                 __
+                / _)
+       .-^^^---/ /
+    __/         /
+   <__.|_|-|_|-'
+        /   \
+       /_____\
+       ANONX REX
 """
 
 NOME = r"""
@@ -457,7 +457,7 @@ def c_email(a=None):
 def c_chat(a=None):
     path = os.path.join(BASE, "assistant.py")
     if not os.path.isfile(path):
-        err("assistente local nao instalado; execute bash ~/anonx/Python.py")
+        err("assistente local nao instalado; execute bash ~/anonimatoX/Python.py")
         return
     subprocess.run([sys.executable, path], check=False)
 
@@ -472,7 +472,7 @@ CMD = {r: f for _,r,f in MENU}
 CMD.update({num: f for num, _, f in MENU})
 
 def ajuda():
-    cl(); print(f"{P3}ANONX{N} {PD}5.1 — base clássica + assistente local{N}\n")
+    cl(); print(f"{P3}ANONX{N} {PD}5.2 — mascote dinossauro + IA compacta{N}\n")
     print(f"  {W}uso{N}      anonx [comando] [alvo]\n  {W}exemplo{N}  anonx ip 8.8.8.8\n  {W}exemplo{N}  anonx dns example.com\n  {W}exemplo{N}  anonx cep 01310100\n")
     ln(); print(f"  {PD}sem comando abre o painel{N}\n")
     for c,r,_ in MENU: print(f"  {PD}{c}{N} {r.replace(' → ','/')}")
