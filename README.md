@@ -46,3 +46,7 @@ O assistente reconhece o proprietário público do repositório pelo login GitHu
 O ANONX não identifica titulares de telefones ou e-mails, não localiza pessoas, não procura contas pessoais e não consulta histórico de números. As consultas de telefone e e-mail ficam limitadas a metadados técnicos. Não inclui invasão de contas, disparos em massa ou varredura de portas.
 
 Os logs ficam em ~/anonimatoX. O histórico do chat também é local e pode ser apagado com /limpar dentro do assistente.
+
+## Mascote ANONX REX
+
+O painel do Termux exibe o mascote ASCII do dinossauro ANONX REX.
