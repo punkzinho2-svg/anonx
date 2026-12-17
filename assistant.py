@@ -8,7 +8,7 @@ import time
 import urllib.request
 
 BASE = os.path.expanduser("~/anonimatoX")
-MODEL = os.path.join(BASE, "models", "Qwen3-0.6B-Q4_0.gguf")
+MODEL = os.path.join(BASE, "models", "Vertex-0.6-100M-8192-Instruct-v2-Q5_K_S.gguf")
 KNOWLEDGE = os.path.join(BASE, "knowledge.json")
 HISTORY = os.path.join(BASE, "chat_history.jsonl")
 HOST = "127.0.0.1"
@@ -37,7 +37,7 @@ def read_history():
                     continue
     except OSError:
         pass
-    return rows[-10:]
+    return rows[-4:]
 
 def save_message(role, content):
     os.makedirs(BASE, exist_ok=True)
@@ -91,7 +91,7 @@ def ensure_server():
         raise RuntimeError("modelo Qwen nao encontrado. Execute: bash ~/anonimatoX/setup_chat.sh")
     log = open(os.path.join(BASE, "llama-server.log"), "a", encoding="utf-8")
     SERVER_PROCESS = subprocess.Popen(
-        [binary, "-m", MODEL, "-c", "1536", "-t", "2", "--host", HOST, "--port", str(PORT)],
+        [binary, "-m", MODEL, "-c", "1024", "-t", "2", "--host", HOST, "--port", str(PORT)],
         stdin=subprocess.DEVNULL, stdout=log, stderr=log, close_fds=True
     )
     for _ in range(90):
@@ -119,13 +119,15 @@ def system_prompt():
 
 def ask_model(question, history):
     messages = [{"role":"system","content":system_prompt()}]
-    messages.extend(history[-8:])
+    messages.extend(history[-4:])
     messages.append({"role":"user","content":question})
     result = post_chat({
         "model":"qwen3-0.6b-local",
         "messages":messages,
-        "temperature":0.55,
-        "max_tokens":220,
+        "temperature":0.65,
+        "top_p":0.88,
+        "repeat_penalty":1.12,
+        "max_tokens":128,
         "stream":False
     })
     choices = result.get("choices") or []
@@ -135,8 +137,8 @@ def ask_model(question, history):
 
 def main():
     global SERVER_PROCESS
-    print("\033[38;5;177mANONX — CHAT LOCAL\033[0m")
-    print("Modelo: Qwen3 0.6B GGUF | processamento no aparelho | sem chave de API")
+    print("\033[38;5;177mANONX REX — CHAT LOCAL\033[0m")
+    print("Modelo: Vertex 0.6 100M Q5_K_S (~78 MB) | local | sem chave de API")
     print("Comandos: /sair | /limpar | /ajuda\n")
     try:
         ensure_server()
