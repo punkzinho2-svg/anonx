@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# ANONX 5.1 — instalador/atualizador do Termux
+# ANONX 5.2 — instalador/atualizador do Termux
 set -eu
 APP_DIR="$HOME/anonimatoX"
 RAW="https://raw.githubusercontent.com/punkzinho2-svg/anonx/main"
@@ -45,7 +45,7 @@ ANONX_CMD
   chmod 755 "$PREFIX/bin/anonx"
 fi
 echo
-echo "ANONX 5.1 instalado/atualizado."
+echo "ANONX 5.2 instalado/atualizado."
 echo "Abra com: anonx"
 echo "Teste com: anonx --test"
-echo "Para preparar o chat local: bash ~/anonimatoX/setup_chat.sh"
+echo "Para preparar a IA local (~78 MB): bash ~/anonimatoX/setup_chat.sh"
