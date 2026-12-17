@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Chat local ANONX: llama.cpp + Qwen3 0.6B GGUF, sem API externa."""
+"""Chat local ANONX REX: llama.cpp + Vertex 0.6 100M Instruct v2 GGUF."""
 import json
 import os
 import subprocess
@@ -88,7 +88,7 @@ def ensure_server():
     if not binary:
         raise RuntimeError("llama-server nao encontrado. Execute: bash ~/anonimatoX/setup_chat.sh")
     if not os.path.isfile(MODEL):
-        raise RuntimeError("modelo Qwen nao encontrado. Execute: bash ~/anonimatoX/setup_chat.sh")
+        raise RuntimeError("modelo Vertex nao encontrado. Execute: bash ~/anonimatoX/setup_chat.sh")
     log = open(os.path.join(BASE, "llama-server.log"), "a", encoding="utf-8")
     SERVER_PROCESS = subprocess.Popen(
         [binary, "-m", MODEL, "-c", "1024", "-t", "2", "--host", HOST, "--port", str(PORT)],
@@ -122,7 +122,7 @@ def ask_model(question, history):
     messages.extend(history[-4:])
     messages.append({"role":"user","content":question})
     result = post_chat({
-        "model":"qwen3-0.6b-local",
+        "model":"vertex-0.6-100m-local",
         "messages":messages,
         "temperature":0.65,
         "top_p":0.88,
