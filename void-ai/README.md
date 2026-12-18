@@ -14,15 +14,20 @@ Assistente de linha de comando feito em Python puro (biblioteca padrão, sem dep
 - Clima por cidade via wttr.in.
 - Calculadora baseada em AST, sem eval livre.
 
-## Instalação
+## Instalação no Termux (baixando direto do GitHub)
+Abra o Termux e execute os comandos abaixo, um por vez:
+
 ```bash
 pkg update -y
-pkg install python git curl -y
-cd void-ai
+pkg install -y git python curl
+git clone https://github.com/punkzinho2-svg/anonx.git
+cd anonx/void-ai
 bash install.sh
 python void.py --setup
 python void.py
 ```
+
+Se o repositório já estiver baixado, não repita o `git clone`: use `cd ~/anonx/void-ai` (ou entre na pasta `anonx/void-ai` onde você clonou o projeto) e continue com `bash install.sh`.
 
 Sem configurar IA, os comandos locais e de consulta pública continuam disponíveis; frases livres usam respostas offline.
 
