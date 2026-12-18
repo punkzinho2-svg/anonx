@@ -1,0 +1,1 @@
+# VOID usa somente a biblioteca padrão do Python. Sem dependências obrigatórias.
